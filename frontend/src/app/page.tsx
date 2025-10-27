@@ -1,43 +1,50 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import AIAnalysisPanel from '../components/AIAnalysisPanel';
+import WorkforceHeatmap from '../components/WorkforceHeatmap';
+import DemandForecast from '../components/DemandForecast';
+import CapacityGanttChart from '../components/CapacityGanttChart';
+import DisruptionManagement from '../components/DisruptionManagement';
+import CapacityPlanning from '../components/CapacityPlanning';
 
 export default function Home() {
-  const [data, setData] = useState<any[]>([]);
-  const [isStreaming, setIsStreaming] = useState(false);
+  const [data, setData] = useState<any>(null);
 
   useEffect(() => {
-    if (!isStreaming) return;
+    fetch('http://localhost:8000/data')
+      .then((res) => res.json())
+      .then((data) => {
+        setData(data);
+      });
+  }, []);
 
-    const eventSource = new EventSource('http://localhost:8000/stream/give me a price recommendation for a SKU');
-
-    eventSource.onmessage = (event) => {
-      const newChunk = JSON.parse(event.data);
-      setData((prevData) => [...prevData, newChunk]);
-    };
-
-    eventSource.onerror = (error) => {
-      console.error('EventSource failed:', error);
-      eventSource.close();
-      setIsStreaming(false);
-    };
-
-    return () => {
-      eventSource.close();
-    };
-  }, [isStreaming]);
+  if (!data) {
+    return <div>Loading...</div>;
+  }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-24">
+    <main className="flex min-h-screen flex-col items-center justify-center p-24 bg-gray-900 text-white">
       <h1 className="text-4xl font-bold mb-8">Agentic Pricing Optimization System</h1>
-      <button
-        onClick={() => setIsStreaming((prev) => !prev)}
-        className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded mb-8"
-      >
-        {isStreaming ? 'Stop Streaming' : 'Start Streaming'}
-      </button>
-      <div className="w-full max-w-4xl h-96 bg-gray-800 text-white p-4 rounded-lg overflow-y-auto">
-        <pre>{JSON.stringify(data, null, 2)}</pre>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full max-w-7xl">
+        <div className="col-span-1">
+          <AIAnalysisPanel data={data.ai_analysis} />
+        </div>
+        <div className="col-span-1">
+          <WorkforceHeatmap data={data.workforce_heatmap} />
+        </div>
+        <div className="col-span-1">
+          <DemandForecast data={data.demand_forecast} />
+        </div>
+        <div className="col-span-1">
+          <CapacityGanttChart data={data.capacity_gantt} />
+        </div>
+        <div className="col-span-1">
+          <DisruptionManagement data={data.disruption_management} />
+        </div>
+        <div className="col-span-1">
+          <CapacityPlanning data={data.capacity_planning} />
+        </div>
       </div>
     </main>
   );

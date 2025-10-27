@@ -5,6 +5,7 @@ import asyncio
 import json
 import uuid
 from graph import graph
+from data import generate_synthetic_data
 
 app = FastAPI()
 
@@ -35,3 +36,10 @@ async def stream(request: Request, prompt: str):
     """
     thread_id = str(uuid.uuid4())
     return StreamingResponse(stream_generator(thread_id, prompt), media_type="text/event-stream")
+
+@app.get("/data")
+async def get_data():
+    """
+    An endpoint to retrieve synthetic data for the dashboard.
+    """
+    return generate_synthetic_data()
